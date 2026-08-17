@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESCAPE LAB 2.0 — Crisis Química</title>
+<style>
+:root{--bg:#050b12;--panel:#0b1823;--panel2:#102535;--line:#244454;--g:#53ffbd;--c:#55ddff;--y:#ffd35a;--r:#ff6172;--t:#edfaff;--m:#9db7c1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 30% 10%,#123a45 0,#07131c 38%,#03070b 100%);font-family:Arial,Helvetica,sans-serif;color:var(--t);min-height:100vh}
+.screen{display:none;min-height:100vh;padding:20px}.screen.active{display:flex;align-items:center;justify-content:center}
+.panel{width:min(1120px,97vw);background:rgba(7,20,29,.96);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:0 25px 90px #0008}
+.logo{font-size:clamp(46px,9vw,86px);font-weight:1000;letter-spacing:-5px;line-height:.85;color:var(--g);text-shadow:0 0 25px #53ffbd44}
+.kicker{font-weight:900;color:var(--c);letter-spacing:2px}.muted{color:var(--m);line-height:1.55}.warning{border-left:4px solid var(--y);background:#172b2f;padding:13px 15px;border-radius:8px;margin:18px 0}
+button{border:0;border-radius:12px;padding:13px 17px;font-size:16px;font-weight:900;cursor:pointer;transition:.15s}button:hover{transform:translateY(-2px)}
+.primary{background:var(--g);color:#042015}.secondary{background:#173746;color:#fff;border:1px solid #2b5967}.danger{background:#5b202b;color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{background:#122b38;padding:9px 12px;border-radius:9px;font-weight:900}.timer{color:var(--y);font-size:22px;font-weight:1000}
+.bar{height:8px;background:#17323d;border-radius:99px;overflow:hidden;margin:15px 0 25px}.fill{height:100%;width:0;background:var(--g);transition:.3s}
+h1,h2,h3{margin-top:0}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.card{background:#0f2834;border:1px solid #254957;border-radius:15px;padding:16px}
+.roomgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:22px}.room{min-height:150px;background:#0e2732;border:1px solid #28515e;border-radius:16px;padding:16px;text-align:left;color:#fff}.room.lock{opacity:.45;filter:grayscale(.5)}.room.done{border-color:var(--g);box-shadow:0 0 18px #53ffbd22}
+.room b{display:block;font-size:18px;margin:7px 0}.room span{color:var(--m);font-size:13px}
+.question{font-size:25px;font-weight:900;line-height:1.35;margin:16px 0}.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}.choice{background:#102b38;color:#fff;border:1px solid #2a5260;text-align:left;min-height:58px}.choice.correct{background:#125b42;border-color:var(--g)}.choice.wrong{background:#5c202b;border-color:var(--r)}.choice:disabled{cursor:default}
+.feedback{min-height:27px;margin-top:13px;font-weight:900}.center{text-align:center}.big{font-size:68px;font-weight:1000;color:var(--g)}.code{display:flex;justify-content:center;gap:8px;margin:18px}.digit{width:58px;height:64px;border:2px solid var(--line);background:#07131a;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--g);font-size:31px;font-weight:1000}
+#labmap{display:none}.meter{height:14px;background:#1a3038;border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;width:100%;background:var(--g);transition:.4s}
+.periodic{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin:15px 0}.el{background:#122f3b;border:1px solid #2c5664;padding:11px 5px;border-radius:8px;text-align:center;font-weight:900;cursor:pointer}.el:hover{border-color:var(--c)}.el.sel{background:#1a6850;border-color:var(--g)}.el.bad{background:#66232e;border-color:var(--r)}
+.mix{display:flex;gap:10px;flex-wrap:wrap}.tube{padding:18px;background:#122f3b;border:1px solid #2d5765;border-radius:12px;cursor:pointer;min-width:120px}.tube.sel{border-color:var(--g);background:#16523f}.tube small{display:block;color:var(--m);margin-top:5px}
+.ph{height:45px;border-radius:8px;display:grid;grid-template-columns:repeat(7,1fr);overflow:hidden;margin:18px 0}.ph div{display:flex;align-items:center;justify-content:center;font-weight:1000;color:#061016}.ph div:nth-child(1){background:#ff6b6b}.ph div:nth-child(2){background:#ff9f5a}.ph div:nth-child(3){background:#ffd45a}.ph div:nth-child(4){background:#77e6a6}.ph div:nth-child(5){background:#58d8ff}.ph div:nth-child(6){background:#6d9cff}.ph div:nth-child(7){background:#a879ff}
+.dragrow{display:flex;gap:10px;flex-wrap:wrap}.chip{padding:12px 15px;background:#173746;border:1px solid #2b5967;border-radius:10px;cursor:grab}.slots{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.slot{width:115px;height:50px;border:2px dashed #37616c;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#76949c}
+table{width:100%;border-collapse:collapse;margin-top:18px}th,td{padding:10px;border-bottom:1px solid #24434d;text-align:left}
+.small{font-size:12px;color:#718c95}
+@media(max-width:800px){.roomgrid{grid-template-columns:repeat(2,1fr)}.choices,.grid{grid-template-columns:1fr}.periodic{grid-template-columns:repeat(4,1fr)}}@media(max-width:520px){.roomgrid{grid-template-columns:1fr}.panel{padding:20px}}
+</style>
+</head>
+<body>
+
+<section id="intro" class="screen active"><div class="panel">
+<div class="kicker">MUESTRA TÉCNICA • QUÍMICA</div><div class="logo">ESCAPE<br>LAB <span style="color:#55ddff">2.0</span></div>
+<h2>🚨 CRISIS EN EL LABORATORIO</h2>
+<p class="muted">Un sistema experimental se descontroló. Cinco salas quedaron bloqueadas y el laboratorio entró en modo de emergencia. Tendrás que investigar, experimentar y usar química real para recuperar las cinco cifras del código maestro.</p>
+<div class="warning"><b>OBJETIVO:</b> completa las cinco salas antes de que termine la misión. No todo se resuelve con una pregunta: algunas pruebas requieren seleccionar, ordenar o combinar.</div>
+<div class="row"><button class="primary" onclick="begin()">🧪 ENTRAR AL LABORATORIO</button><button class="secondary" onclick="show('help')">📘 Cómo jugar</button></div>
+<p class="small">Offline • Un solo archivo HTML • No requiere instalación.</p>
+</div></section>
+
+<section id="help" class="screen"><div class="panel">
+<h2>📘 Manual del investigador</h2><p class="muted">Explora cinco salas. Cada sala tiene una prueba distinta y entrega una cifra del código. Usa las pistas con cuidado: cada una reduce tu puntuación.</p>
+<div class="grid"><div class="card"><b>⚛️ Sala 1 — Tabla</b><br><span class="muted">Encuentra elementos por su símbolo.</span></div><div class="card"><b>🧫 Sala 2 — Evidencia</b><br><span class="muted">Clasifica cambios físicos y químicos.</span></div><div class="card"><b>🧪 Sala 3 — pH</b><br><span class="muted">Ordena sustancias en la escala de pH.</span></div><div class="card"><b>⚗️ Sala 4 — Reacción</b><br><span class="muted">Selecciona reactivos y completa una reacción.</span></div><div class="card"><b>🔐 Sala 5 — Código</b><br><span class="muted">Resuelve el desafío final.</span></div></div>
+<div class="row"><button class="primary" onclick="begin()">🚀 Comenzar</button><button class="secondary" onclick="show('intro')">Volver</button></div>
+</div></section>
+
+<section id="map" class="screen"><div class="panel">
+<div class="top"><div><div class="kicker">CENTRO DE CONTROL</div><h2>🗺️ Mapa del laboratorio</h2></div><div class="timer">⏱ <span id="globalTime">08:00</span></div></div>
+<div class="meter"><i id="energy"></i></div><p class="muted">Completa las salas en orden. Cuando una sala esté resuelta, su puerta se iluminará.</p>
+<div class="roomgrid" id="rooms"></div>
+<div class="row"><button class="danger" onclick="confirmExit()">Abandonar misión</button></div>
+</div></section>
+
+<section id="room" class="screen"><div class="panel">
+<div class="top"><div class="stats"><div class="stat" id="roomName"></div><div class="stat">⭐ <span id="score">0</span></div></div><div class="timer">⏱ <span id="roomTime">00:00</span></div></div>
+<div class="bar"><div class="fill" id="roomFill"></div></div><div id="roomContent"></div><div class="feedback" id="feedback"></div>
+<div class="row"><button class="secondary" onclick="backMap()">← Volver al mapa</button></div>
+</div></section>
+
+<section id="finish" class="screen"><div class="panel center">
+<div class="kicker">PROTOCOLO COMPLETADO</div><div class="big">🔓</div><h1>¡LABORATORIO DESBLOQUEADO!</h1>
+<p class="muted">Has superado las cinco salas y recuperado el código maestro.</p><div class="code" id="code"></div><h2 id="rank"></h2><p class="muted" id="finalText"></p>
+<table><tr><th>Dato</th><th>Resultado</th></tr><tr><td>Puntuación</td><td id="finalScore"></td></tr><tr><td>Tiempo</td><td id="finalTime"></td></tr><tr><td>Pistas usadas</td><td id="finalHints"></td></tr></table>
+<div class="row" style="justify-content:center"><button class="primary" onclick="begin()">🔄 Nueva misión</button><button class="secondary" onclick="show('intro')">🏠 Inicio</button></div>
+</div></section>
+
+<script>
+const rooms=[
+{name:"SALA 1",icon:"⚛️",title:"TABLA PERIÓDICA",desc:"Encuentra los elementos indicados.",digit:3,type:"elements"},
+{name:"SALA 2",icon:"🧫",title:"EVIDENCIA QUÍMICA",desc:"Clasifica cada transformación.",digit:7,type:"changes"},
+{name:"SALA 3",icon:"🧪",title:"ZONA DE pH",desc:"Ordena las sustancias por acidez.",digit:2,type:"ph"},
+{name:"SALA 4",icon:"⚗️",title:"REACCIÓN INESTABLE",desc:"Selecciona los reactivos correctos.",digit:9,type:"reaction"},
+{name:"SALA 5",icon:"🔐",title:"CÓDIGO MAESTRO",desc:"Resuelve la secuencia final.",digit:6,type:"code"}
+];
+let current=0,done=[false,false,false,false,false],score=0,hints=0,global=480,gtimer=null,roomTimer=null,roomSeconds=0,code=[];
+
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active")}
+function begin(){clearInterval(gtimer);clearInterval(roomTimer);current=0;done=[false,false,false,false,false];score=0;hints=0;global=480;code=[];show("map");renderMap();startGlobal()}
+function startGlobal(){clearInterval(gtimer);gtimer=setInterval(()=>{global--;updateGlobal();if(global<=0){clearInterval(gtimer);gameOver()}},1000);updateGlobal()}
+function updateGlobal(){let m=Math.floor(global/60),s=global%60;document.getElementById("globalTime").textContent=`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;document.getElementById("energy").style.width=(global/480*100)+"%"}
+function renderMap(){let box=document.getElementById("rooms");box.innerHTML="";rooms.forEach((r,i)=>{let b=document.createElement("button");b.className="room "+(i>current||(!done[i]&&i!==current)?"lock ":"")+(done[i]?"done":"");b.innerHTML=`${r.icon}<b>${r.name}</b><span>${done[i]?"✅ COMPLETADA":i===current?"🔓 DISPONIBLE":"🔒 BLOQUEADA"}<br>${r.desc}</span>`;b.onclick=()=>{if(i===current&&!done[i])openRoom(i)};box.appendChild(b)})}
+function openRoom(i){current=i;roomSeconds=0;document.getElementById("roomName").textContent=rooms[i].icon+" "+rooms[i].title;document.getElementById("score").textContent=score;document.getElementById("roomFill").style.width="0";document.getElementById("feedback").textContent="";show("room");clearInterval(roomTimer);roomTimer=setInterval(()=>{roomSeconds++;document.getElementById("roomTime").textContent=format(roomSeconds)},1000);renderRoom()}
+function format(n){return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
+function finishRoom(){clearInterval(roomTimer);done[current]=true;code.push(rooms[current].digit);score+=300;document.getElementById("score").textContent=score;setTimeout(()=>{if(current===4)finish();else{current++;show("map");renderMap()}},500)}
+function backMap(){clearInterval(roomTimer);show("map");renderMap()}
+function gameOver(){clearInterval(roomTimer);show("finish");document.getElementById("code").innerHTML="";document.getElementById("rank").textContent="⏰ MISIÓN FALLIDA";document.getElementById("finalText").textContent="El tiempo de emergencia se agotó. ¡Inténtalo de nuevo y mejora tu estrategia!";document.getElementById("finalScore").textContent=score;document.getElementById("finalTime").textContent=format(480);document.getElementById("finalHints").textContent=hints}
+function confirmExit(){if(confirm("¿Seguro que quieres abandonar la misión?")){clearInterval(gtimer);show("intro")}}
+
+function renderRoom(){
+ let r=rooms[current], c=document.getElementById("roomContent");
+ if(r.type==="elements") renderElements(c);
+ if(r.type==="changes") renderChanges(c);
+ if(r.type==="ph") renderPH(c);
+ if(r.type==="reaction") renderReaction(c);
+ if(r.type==="code") renderCode(c);
+}
+
+/* Sala 1 */
+function renderElements(c){
+ c.innerHTML=`<div class="badge">⚛️ OBJETIVO: IDENTIFICACIÓN</div><div class="question">El sistema encontró tres pistas: <b>Elemento A: número atómico 11</b> • <b>Elemento B: número atómico 8</b> • <b>Elemento C: número atómico 26</b>.<br><br>Selecciona en la tabla los <b>tres símbolos</b> correspondientes.</div><div class="periodic" id="periodic"></div><p class="small">💡 Los nombres de los elementos aparecerán solo después de seleccionarlos.</p><div class="row"><button class="secondary" onclick="hint('Recuerda: el número atómico identifica al elemento. Busca 11, 8 y 26 en tu tabla periódica.')">💡 Pista (-50)</button><button class="primary" onclick="checkElements()">Verificar</button></div>`;
+ let els=[["H","Hidrógeno"],["He","Helio"],["C","Carbono"],["N","Nitrógeno"],["O","Oxígeno"],["F","Flúor"],["Ne","Neón"],["Na","Sodio"],["Mg","Magnesio"],["Al","Aluminio"],["Si","Silicio"],["P","Fósforo"],["S","Azufre"],["Cl","Cloro"],["Fe","Hierro"],["Ca","Calcio"]];
+ let p=document.getElementById("periodic");els.forEach(e=>{let b=document.createElement("div");b.className="el";b.textContent=e[0];b.title=e[1];b.onclick=()=>b.classList.toggle("sel");p.appendChild(b)})
+}
+function checkElements(){let sel=[...document.querySelectorAll(".el.sel")].map(x=>x.textContent.trim().split("\n")[0]);if(sel.length===3&&["Na","O","Fe"].every(x=>sel.includes(x))){document.getElementById("feedback").textContent="✅ Elementos identificados. Puerta desbloqueada.";finishRoom()}else document.getElementById("feedback").textContent="❌ Revisa la selección: necesitas exactamente Na, O y Fe."}
+
+/* Sala 2 */
+function renderChanges(c){
+ c.innerHTML=`<div class="badge">🧫 OBJETIVO: EVIDENCIA</div><div class="question">Clasifica cada caso como <b>FÍSICO</b> o <b>QUÍMICO</b>. Debes acertar los tres.</div><div id="cases"></div><div class="row"><button class="secondary" onclick="hint('Si aparece una sustancia nueva, piensa en cambio químico.')">💡 Pista (-50)</button></div>`;
+ let qs=[["Derretir hielo","FÍSICO"],["Oxidar un clavo","QUÍMICO"],["Quemar papel","QUÍMICO"]],box=document.getElementById("cases");
+ qs.forEach((q,i)=>{let d=document.createElement("div");d.className="card";d.innerHTML=`<b>${i+1}. ${q[0]}</b><div class="row"><button class="choice" onclick="changePick(this,${i},'FÍSICO')">FÍSICO</button><button class="choice" onclick="changePick(this,${i},'QUÍMICO')">QUÍMICO</button></div>`;box.appendChild(d)});
+ window.changeAns=[null,null,null];window.changeQs=qs;
+}
+function changePick(btn,i,v){document.querySelectorAll("#cases .card")[i].querySelectorAll("button").forEach(x=>x.classList.remove("correct","wrong"));btn.classList.add("correct");window.changeAns[i]=v;if(window.changeAns.every(Boolean)){if(window.changeAns.every((v,j)=>v===window.changeQs[j][1])){document.getElementById("feedback").textContent="✅ Evidencia clasificada correctamente.";finishRoom()}else document.getElementById("feedback").textContent="❌ Hay una clasificación incorrecta."}}
+/* Sala 3 */
+function renderPH(c){
+ c.innerHTML=`<div class="badge">🧪 OBJETIVO: pH</div><div class="question">Ordena las sustancias de <b>más ácida → más básica</b>. Haz clic en las cuatro en el orden correcto.</div><div class="ph"><div>1</div><div>3</div><div>5</div><div>7</div><div>9</div><div>11</div><div>13</div></div><div class="mix" id="tubes"></div><div class="row"><button class="secondary" onclick="hint('Un pH menor es más ácido; un pH mayor es más básico.')">💡 Pista (-50)</button><button class="danger" onclick="clearPH()">↩ Reiniciar orden</button></div>`;
+ let ts=[["Jugo de limón","pH 2"],["Agua","pH 7"],["Jabón","pH 10"],["Vinagre","pH 3"]];let box=document.getElementById("tubes");window.phOrder=[];
+ ts.forEach((t,i)=>{let b=document.createElement("button");b.className="tube";b.innerHTML=`🧪 <b>${t[0]}</b><small>${t[1]}</small>`;b.onclick=()=>pickPH(b,i);box.appendChild(b)})
+}
+function pickPH(b,i){if(b.classList.contains("sel"))return;b.classList.add("sel");window.phOrder.push(i);let target=[0,3,1,2];if(window.phOrder.length===4){if(window.phOrder.every((v,j)=>v===target[j])){document.getElementById("feedback").textContent="✅ Orden de pH correcto. Sistema estabilizado.";finishRoom()}else document.getElementById("feedback").textContent="❌ El orden no es correcto. Reinicia e inténtalo otra vez."}}
+function clearPH(){renderPH(document.getElementById("roomContent"))}
+/* Sala 4 */
+function renderReaction(c){
+ c.innerHTML=`<div class="badge">⚗️ OBJETIVO: NEUTRALIZACIÓN</div><div class="question">Selecciona los dos reactivos necesarios para una neutralización y pulsa MEZCLAR.</div><div class="mix" id="react"></div><div class="warning">La reacción esperada es: <b>Ácido + Base → Sal + Agua</b></div><div class="row"><button class="primary" onclick="mixReaction()">⚗️ MEZCLAR</button><button class="secondary" onclick="hint('Busca un ácido y una base. HCl y NaOH son los reactivos.')">💡 Pista (-50)</button></div>`;
+ let rs=[["HCl","Ácido"],["NaOH","Base"],["H₂O","Producto"],["NaCl","Producto"]],box=document.getElementById("react");window.reactSel=[];
+ rs.forEach((x,i)=>{let b=document.createElement("button");b.className="tube";b.innerHTML=`🧪 <b>${x[0]}</b><small>${x[1]}</small>`;b.onclick=()=>{if(!b.classList.contains("sel")){b.classList.add("sel");window.reactSel.push(i)}else{b.classList.remove("sel");window.reactSel=window.reactSel.filter(v=>v!==i)}};box.appendChild(b)})
+}
+function mixReaction(){if(window.reactSel.length===2&&window.reactSel.includes(0)&&window.reactSel.includes(1)){document.getElementById("feedback").textContent="✨ ¡NEUTRALIZACIÓN COMPLETADA! HCl + NaOH → NaCl + H₂O";finishRoom()}else document.getElementById("feedback").textContent="💥 Mezcla incorrecta. Selecciona HCl y NaOH."}
+/* Sala 5 */
+function renderCode(c){
+ c.innerHTML=`<div class="badge">🔐 OBJETIVO: CÓDIGO MAESTRO</div><div class="question">El sistema muestra esta secuencia: <b>2, 4, 8, 16, ?</b>. ¿Qué número continúa?</div><div class="choices" id="codeChoices"></div><div class="row"><button class="secondary" onclick="hint('Cada número se obtiene multiplicando el anterior por 2.')">💡 Pista (-50)</button></div>`;
+ ["18","24","32","36"].forEach((x,i)=>{let b=document.createElement("button");b.className="choice";b.textContent=x;b.onclick=()=>{if(x==="32"){b.classList.add("correct");document.getElementById("feedback").textContent="🔓 Secuencia correcta. Código maestro recuperado.";finishRoom()}else{b.classList.add("wrong");document.getElementById("feedback").textContent="❌ No es correcto. Observa el patrón."}};document.getElementById("codeChoices").appendChild(b)})
+}
+function hint(msg){if(score>=50)score-=50;hints++;document.getElementById("score").textContent=score;document.getElementById("feedback").textContent="💡 "+msg}
+function finish(){clearInterval(gtimer);clearInterval(roomTimer);show("finish");document.getElementById("code").innerHTML=code.map(x=>`<div class="digit">${x}</div>`).join("");document.getElementById("finalScore").textContent=score+" puntos";document.getElementById("finalTime").textContent=format(480-global);document.getElementById("finalHints").textContent=hints;let r=score>=1800?"🏆 MAESTRO/A DE LA QUÍMICA":score>=1300?"🥇 CIENTÍFICO/A EXPERTO/A":score>=900?"🥈 INVESTIGADOR/A":"🥉 APRENDIZ";document.getElementById("rank").textContent=r;document.getElementById("finalText").textContent="Código maestro: "+code.join(" • ")+" — ¡Has salvado el laboratorio!";}
+</script>
+</body></html>
